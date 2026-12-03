@@ -1,9 +1,9 @@
 <?php
-$host = "localhost";
-$port = "3307";
-$dbname = "unt";
-$usuario = "root";
-$password = "";
+$host = "sql300.infinityfree.com";
+$port = "3306";
+$dbname = "if0_43566024_UNT";
+$usuario = "if0_43566024";
+$password = "D1trPIdMPNw";
 
 try {
     $conexion = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", $usuario, $password);
