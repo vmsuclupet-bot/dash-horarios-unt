@@ -1,75 +1,89 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Servidor: 127.0.0.1:3307
--- Tiempo de generación: 27-11-2026 a las 16:43:29
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
+-- Script SQL corregido y normalizado para Sistema de Carga Horaria y Horarios (UNT)
+-- Compatible con MySQL 8+ / MariaDB 10.4+ / 11.x (InfinityFree y XAMPP)
+-- Codificación uniforme utf8mb4
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET NAMES utf8mb4;
+SET time_zone = '+00:00';
+SET FOREIGN_KEY_CHECKS = 0;
+SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';
 START TRANSACTION;
-SET time_zone = "+00:00";
-
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-
---
--- Base de datos: `unt`
---
 
 -- --------------------------------------------------------
+-- Tabla: sede
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `sede`;
+CREATE TABLE `sede` (
+  `id_sede` int(11) NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(50) NOT NULL,
+  PRIMARY KEY (`id_sede`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Estructura de tabla para la tabla `carga_lectiva`
---
-
-CREATE TABLE `carga_lectiva` (
-  `id_carga` int(11) NOT NULL,
-  `id_docente` int(11) NOT NULL,
-  `id_seccion` int(11) NOT NULL,
-  `tipo` enum('Teoría','Práctica','Laboratorio') NOT NULL,
-  `grupos` tinyint(4) NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+INSERT INTO `sede` (`id_sede`, `nombre`) VALUES
+(1, 'Trujillo'),
+(2, 'Valle');
 
 -- --------------------------------------------------------
+-- Tabla: docente
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `docente`;
+CREATE TABLE `docente` (
+  `id_docente` int(11) NOT NULL AUTO_INCREMENT,
+  `dni` varchar(10) DEFAULT NULL,
+  `apellidos` varchar(80) NOT NULL,
+  `nombres` varchar(80) NOT NULL,
+  `condicion` enum('Nombrado','Contratado') NOT NULL,
+  `categoria` enum('Principal','Asociado','Auxiliar') DEFAULT NULL,
+  `modalidad` enum('DE','TC','TP') NOT NULL,
+  `horas_semanales` tinyint(4) NOT NULL DEFAULT 40,
+  `cargo` varchar(60) DEFAULT NULL,
+  `id_sede` int(11) NOT NULL,
+  PRIMARY KEY (`id_docente`),
+  KEY `idx_docente_sede` (`id_sede`),
+  CONSTRAINT `fk_docente_sede` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Estructura de tabla para la tabla `carga_no_lectiva`
---
-
-CREATE TABLE `carga_no_lectiva` (
-  `id_no_lectiva` int(11) NOT NULL,
-  `id_docente` int(11) NOT NULL,
-  `semestre` varchar(8) NOT NULL,
-  `actividad` enum('Preparación','Consejería','Investigación','Capacitación','Gobierno','Administración','Asesoría de tesis','Extensión','Comités') NOT NULL,
-  `descripcion` text DEFAULT NULL,
-  `horas` tinyint(4) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+INSERT INTO `docente` (`id_docente`, `dni`, `apellidos`, `nombres`, `condicion`, `categoria`, `modalidad`, `horas_semanales`, `cargo`, `id_sede`) VALUES
+(4779, '02694073', 'Cruz Silva', 'José Gabriel', 'Nombrado', 'Asociado', 'TC', 40, NULL, 1),
+(4798, '18097348', 'Castillo Diestra', 'Carlos Enrique', 'Nombrado', 'Asociado', 'TC', 40, 'Consejero', 1),
+(4891, '17809561', 'Rodríguez Melquiades', 'José Antonio', 'Nombrado', 'Principal', 'TC', 40, NULL, 1),
+(4893, '18135227', 'Gutierrez Gutierrez', 'Jorge Luis', 'Nombrado', 'Principal', 'TC', 40, 'Director de Departamento', 1),
+(5263, '18084808', 'Cruz Florián', 'Iris Aurea', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
+(5408, '18214760', 'Guevara Ruiz', 'Ricardo Manuel', 'Nombrado', 'Asociado', 'TC', 40, NULL, 1),
+(5443, '18090919', 'Sifuentes Díaz', 'Yenny Milagritos', 'Nombrado', 'Principal', 'DE', 40, 'Jefa de Calidad', 1),
+(5572, '18176210', 'Mendoza Torres', 'Edwin Raúl', 'Nombrado', 'Asociado', 'TC', 40, 'Director de Escuela', 1),
+(5702, '41999296', 'Bravo Escalante', 'Jorge David', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
+(5703, '42054630', 'Peralta Luján', 'José Luis', 'Nombrado', 'Asociado', 'TC', 40, NULL, 1),
+(5799, '41852940', 'Salazar Campos', 'Juan Orlando', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
+(5920, '18226169', 'Gómez Morales', 'Anthony José', 'Nombrado', 'Asociado', 'TC', 40, NULL, 1),
+(5978, '18078027', 'Polo Romero', 'Víctor Jaime', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
+(6013, '18159083', 'Díaz Pulido', 'José Arturo', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 2),
+(6173, '46016108', 'Pedro Huaman', 'Liz Sofía Raymunda', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
+(6326, '18167212', 'Pacheco Torres', 'Juan Francisco', 'Nombrado', 'Auxiliar', 'TP', 10, NULL, 1),
+(6461, '19700588', 'Quispe Varón', 'Celestino Medardo', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
+(6483, '44665640', 'Álvarez Campos', 'Daniel Augusto', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 2),
+(6529, '45722209', 'Ramírez Cerna', 'Lourdes', 'Contratado', NULL, 'TC', 40, NULL, 1),
+(6866, '0655852', 'Abanto Corcuera', 'Manuel Regilder', 'Contratado', NULL, 'TC', 40, NULL, 1),
+(6918, '18077298', 'Alvarado Ramos', 'Jorge Luis', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 2),
+(6963, '18206889', 'Urquizo Gomez', 'Yosip Vladimir', 'Contratado', NULL, 'TC', 40, NULL, 1),
+(7052, '18010218', 'Salcedo Quiñones', 'Martín Gustavo', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 2),
+(7322, '43529865', 'Apaza Chavez', 'Wilmer Aufredy', 'Contratado', NULL, 'TC', 40, NULL, 1),
+(7360, '19096036', 'Castro Rodríguez', 'Max Leovigildo', 'Contratado', NULL, 'TC', 40, NULL, 1);
 
 -- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `curso`
---
-
+-- Tabla: curso
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `curso`;
 CREATE TABLE `curso` (
-  `id_curso` int(11) NOT NULL,
-  `codigo` varchar(10) DEFAULT NULL,
-  `nombre` varchar(100) NOT NULL,
+  `id_curso` int(11) NOT NULL AUTO_INCREMENT,
+  `codigo` varchar(15) DEFAULT NULL,
+  `nombre` varchar(120) NOT NULL,
   `ciclo` tinyint(4) NOT NULL,
-  `horas_teoria` tinyint(4) DEFAULT 0,
-  `horas_practica` tinyint(4) DEFAULT 0,
-  `horas_lab` tinyint(4) DEFAULT 0,
-  `creditos` tinyint(4) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `curso`
---
+  `horas_teoria` tinyint(4) NOT NULL DEFAULT 0,
+  `horas_practica` tinyint(4) NOT NULL DEFAULT 0,
+  `horas_lab` tinyint(4) NOT NULL DEFAULT 0,
+  `creditos` tinyint(4) DEFAULT NULL,
+  PRIMARY KEY (`id_curso`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `curso` (`id_curso`, `codigo`, `nombre`, `ciclo`, `horas_teoria`, `horas_practica`, `horas_lab`, `creditos`) VALUES
 (60, '13024', 'Desarrollo Personal', 1, 2, 2, 0, 3),
@@ -134,72 +148,81 @@ INSERT INTO `curso` (`id_curso`, `codigo`, `nombre`, `ciclo`, `horas_teoria`, `h
 (119, 'INF43', 'Tesis', 10, 0, 2, 0, 1);
 
 -- --------------------------------------------------------
+-- Tabla: seccion
+-- grupos_teoria, grupos_practica y grupos_lab se definen como columnas
+-- normales para ser 100% compatibles con gestion.php
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `seccion`;
+CREATE TABLE `seccion` (
+  `id_seccion` int(11) NOT NULL AUTO_INCREMENT,
+  `id_curso` int(11) NOT NULL,
+  `semestre` varchar(10) NOT NULL,
+  `seccion` char(1) NOT NULL,
+  `nro_alumnos` int(11) NOT NULL,
+  `aforo_teoria` int(11) NOT NULL DEFAULT 40,
+  `aforo_practica` int(11) NOT NULL DEFAULT 40,
+  `aforo_lab` int(11) NOT NULL DEFAULT 20,
+  `grupos_teoria` int(11) NOT NULL DEFAULT 1,
+  `grupos_practica` int(11) NOT NULL DEFAULT 1,
+  `grupos_lab` int(11) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id_seccion`),
+  KEY `idx_seccion_curso` (`id_curso`),
+  CONSTRAINT `fk_seccion_curso` FOREIGN KEY (`id_curso`) REFERENCES `curso` (`id_curso`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Estructura de tabla para la tabla `docente`
---
-
-CREATE TABLE `docente` (
-  `id_docente` int(11) NOT NULL,
-  `dni` char(8) DEFAULT NULL,
-  `apellidos` varchar(80) NOT NULL,
-  `nombres` varchar(80) NOT NULL,
-  `condicion` enum('Nombrado','Contratado') NOT NULL,
-  `categoria` enum('Principal','Asociado','Auxiliar') DEFAULT NULL,
-  `modalidad` enum('DE','TC','TP') NOT NULL,
-  `horas_semanales` tinyint(4) NOT NULL DEFAULT 40,
-  `cargo` varchar(60) DEFAULT NULL,
-  `id_sede` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `docente`
---
-
-INSERT INTO `docente` (`id_docente`, `dni`, `apellidos`, `nombres`, `condicion`, `categoria`, `modalidad`, `horas_semanales`, `cargo`, `id_sede`) VALUES
-(4779, '02694073', 'Cruz Silva', 'José Gabriel', 'Nombrado', 'Asociado', 'TC', 40, NULL, 1),
-(4798, '18097348', 'Castillo Diestra', 'Carlos Enrique', 'Nombrado', 'Asociado', 'TC', 40, 'Consejero', 1),
-(4891, '17809561', 'Rodríguez Melquiades', 'José Antonio', 'Nombrado', 'Principal', 'TC', 40, NULL, 1),
-(4893, '18135227', 'Gutierrez Gutierrez', 'Jorge Luis', 'Nombrado', 'Principal', 'TC', 40, 'Director de Departamento', 1),
-(5263, '18084808', 'Cruz Florián', 'Iris Aurea', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
-(5408, '18214760', 'Guevara Ruiz', 'Ricardo Manuel', 'Nombrado', 'Asociado', 'TC', 40, NULL, 1),
-(5443, '18090919', 'Sifuentes Díaz', 'Yenny Milagritos', 'Nombrado', 'Principal', 'DE', 40, 'Jefa de Calidad', 1),
-(5572, '18176210', 'Mendoza Torres', 'Edwin Raúl', 'Nombrado', 'Asociado', 'TC', 40, 'Director de Escuela', 1),
-(5702, '41999296', 'Bravo Escalante', 'Jorge David', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
-(5703, '42054630', 'Peralta Luján', 'José Luis', 'Nombrado', 'Asociado', 'TC', 40, NULL, 1),
-(5799, '41852940', 'Salazar Campos', 'Juan Orlando', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
-(5920, '18226169', 'Gómez Morales', 'Anthony José', 'Nombrado', 'Asociado', 'TC', 40, NULL, 1),
-(5978, '18078027', 'Polo Romero', 'Víctor Jaime', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
-(6013, '18159083', 'Díaz Pulido', 'José Arturo', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 2),
-(6173, '46016108', 'Pedro Huaman', 'Liz Sofía Raymunda', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
-(6326, '18167212', 'Pacheco Torres', 'Juan Francisco', 'Nombrado', 'Auxiliar', 'TP', 10, NULL, 1),
-(6461, '19700588', 'Quispe Varón', 'Celestino Medardo', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 1),
-(6483, '44665640', 'Álvarez Campos', 'Daniel Augusto', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 2),
-(6529, '45722209', 'Ramírez Cerna', 'Lourdes', 'Contratado', NULL, 'TC', 40, NULL, 1),
-(6866, ' 0655852', 'Abanto Corcuera', 'Manuel Regilder', 'Contratado', NULL, 'TC', 40, NULL, 1),
-(6918, '18077298', 'Alvarado Ramos', 'Jorge Luis', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 2),
-(6963, '18206889', 'Urquizo Gomez', 'Yosip Vladimir', 'Contratado', NULL, 'TC', 40, NULL, 1),
-(7052, '18010218', 'Salcedo Quiñones', 'Martín Gustavo', 'Nombrado', 'Auxiliar', 'TC', 40, NULL, 2),
-(7322, '43529865', 'Apaza Chavez', 'Wilmer  Aufredy', 'Contratado', NULL, 'TC', 40, NULL, 1),
-(7360, '19096036', 'Castro Rodríguez', 'Max Leovigildo', 'Contratado', NULL, 'TC', 40, NULL, 1);
+INSERT INTO `seccion` (`id_seccion`, `id_curso`, `semestre`, `seccion`, `nro_alumnos`, `aforo_teoria`, `aforo_practica`, `aforo_lab`, `grupos_teoria`, `grupos_practica`, `grupos_lab`) VALUES
+(1, 93, '2026-II', 'A', 30, 40, 40, 20, 1, 1, 2);
 
 -- --------------------------------------------------------
+-- Tabla: carga_lectiva
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `carga_lectiva`;
+CREATE TABLE `carga_lectiva` (
+  `id_carga` int(11) NOT NULL AUTO_INCREMENT,
+  `id_docente` int(11) NOT NULL,
+  `id_seccion` int(11) NOT NULL,
+  `tipo` enum('Teoría','Práctica','Laboratorio') NOT NULL,
+  `grupos` tinyint(4) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id_carga`),
+  KEY `idx_carga_docente` (`id_docente`),
+  KEY `idx_carga_seccion` (`id_seccion`),
+  CONSTRAINT `fk_carga_docente` FOREIGN KEY (`id_docente`) REFERENCES `docente` (`id_docente`) ON UPDATE CASCADE,
+  CONSTRAINT `fk_carga_seccion` FOREIGN KEY (`id_seccion`) REFERENCES `seccion` (`id_seccion`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Estructura de tabla para la tabla `regla_carga`
---
+INSERT INTO `carga_lectiva` (`id_carga`, `id_docente`, `id_seccion`, `tipo`, `grupos`) VALUES
+(1, 6013, 1, 'Teoría', 1),
+(2, 6013, 1, 'Práctica', 1),
+(3, 6013, 1, 'Laboratorio', 1);
 
+-- --------------------------------------------------------
+-- Tabla: carga_no_lectiva
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `carga_no_lectiva`;
+CREATE TABLE `carga_no_lectiva` (
+  `id_no_lectiva` int(11) NOT NULL AUTO_INCREMENT,
+  `id_docente` int(11) NOT NULL,
+  `semestre` varchar(10) NOT NULL,
+  `actividad` enum('Preparación','Consejería','Investigación','Capacitación','Gobierno','Administración','Asesoría de tesis','Extensión','Comités') NOT NULL,
+  `descripcion` text DEFAULT NULL,
+  `horas` tinyint(4) NOT NULL,
+  PRIMARY KEY (`id_no_lectiva`),
+  KEY `idx_nolect_docente` (`id_docente`),
+  CONSTRAINT `fk_nolect_docente` FOREIGN KEY (`id_docente`) REFERENCES `docente` (`id_docente`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Tabla: regla_carga
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `regla_carga`;
 CREATE TABLE `regla_carga` (
-  `id_regla` int(11) NOT NULL,
+  `id_regla` int(11) NOT NULL AUTO_INCREMENT,
   `modalidad` enum('DE','TC','TP') NOT NULL,
   `con_cargo` tinyint(1) NOT NULL DEFAULT 0,
   `horas_totales` tinyint(4) NOT NULL,
-  `horas_lectivas_min` tinyint(4) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `regla_carga`
---
+  `horas_lectivas_min` tinyint(4) NOT NULL,
+  PRIMARY KEY (`id_regla`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `regla_carga` (`id_regla`, `modalidad`, `con_cargo`, `horas_totales`, `horas_lectivas_min`) VALUES
 (1, 'TC', 0, 40, 16),
@@ -211,252 +234,82 @@ INSERT INTO `regla_carga` (`id_regla`, `modalidad`, `con_cargo`, `horas_totales`
 (7, 'TP', 0, 8, 8);
 
 -- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `seccion`
---
-
-CREATE TABLE `seccion` (
+-- Tabla: horario_bloque
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `horario_bloque`;
+CREATE TABLE `horario_bloque` (
+  `id_bloque` int(11) NOT NULL AUTO_INCREMENT,
   `id_seccion` int(11) NOT NULL,
-  `id_curso` int(11) NOT NULL,
-  `semestre` varchar(8) NOT NULL,
-  `seccion` char(1) NOT NULL,
-  `nro_alumnos` int(11) NOT NULL,
-  `aforo_teoria` int(11) NOT NULL DEFAULT 40,
-  `aforo_practica` int(11) NOT NULL DEFAULT 40,
-  `aforo_lab` int(11) NOT NULL DEFAULT 20,
-  `grupos_teoria` int(11) GENERATED ALWAYS AS (ceiling(`nro_alumnos` / `aforo_teoria`)) STORED,
-  `grupos_practica` int(11) GENERATED ALWAYS AS (ceiling(`nro_alumnos` / `aforo_practica`)) STORED,
-  `grupos_lab` int(11) GENERATED ALWAYS AS (ceiling(`nro_alumnos` / `aforo_lab`)) STORED
-) ;
+  `id_docente` int(11) NOT NULL,
+  `tipo` enum('Teoría','Práctica','Laboratorio') NOT NULL,
+  `nro_grupo` tinyint(4) NOT NULL DEFAULT 1,
+  `dia` enum('Lunes','Martes','Miércoles','Jueves','Viernes','Sábado') NOT NULL,
+  `hora_inicio` time NOT NULL,
+  `hora_fin` time NOT NULL,
+  `ambiente` varchar(60) NOT NULL,
+  PRIMARY KEY (`id_bloque`),
+  KEY `idx_seccion_dia` (`id_seccion`,`dia`),
+  KEY `idx_docente_dia` (`id_docente`,`dia`),
+  KEY `idx_ambiente_dia` (`ambiente`,`dia`),
+  CONSTRAINT `fk_bloque_seccion` FOREIGN KEY (`id_seccion`) REFERENCES `seccion` (`id_seccion`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_bloque_docente` FOREIGN KEY (`id_docente`) REFERENCES `docente` (`id_docente`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO `horario_bloque` (`id_bloque`, `id_seccion`, `id_docente`, `tipo`, `nro_grupo`, `dia`, `hora_inicio`, `hora_fin`, `ambiente`) VALUES
+(1, 1, 6013, 'Teoría', 1, 'Viernes', '07:00:00', '09:00:00', 'AULA C 27');
 
 -- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `sede`
---
-
-CREATE TABLE `sede` (
-  `id_sede` int(11) NOT NULL,
-  `nombre` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `sede`
---
-
-INSERT INTO `sede` (`id_sede`, `nombre`) VALUES
-(1, 'Trujillo'),
-(2, 'Valle');
-
+-- Vista: v_validacion_carga
 -- --------------------------------------------------------
-
---
--- Estructura Stand-in para la vista `v_carga_docente`
--- (Véase abajo para la vista actual)
---
-CREATE TABLE `v_carga_docente` (
-`id_docente` int(11)
-,`apellidos` varchar(80)
-,`nombres` varchar(80)
-,`modalidad` enum('DE','TC','TP')
-,`horas_semanales` tinyint(4)
-,`horas_lectivas` decimal(28,0)
-,`horas_no_lectivas` decimal(25,0)
-);
-
--- --------------------------------------------------------
-
---
--- Estructura Stand-in para la vista `v_horas_seccion`
--- (Véase abajo para la vista actual)
---
-CREATE TABLE `v_horas_seccion` (
-`id_seccion` int(11)
-,`ciclo` tinyint(4)
-,`curso` varchar(100)
-,`semestre` varchar(8)
-,`seccion` char(1)
-,`nro_alumnos` int(11)
-,`grupos_teoria` int(11)
-,`horas_teoria` bigint(14)
-,`grupos_practica` int(11)
-,`horas_practica` bigint(14)
-,`grupos_lab` int(11)
-,`horas_lab` bigint(14)
-,`horas_total` bigint(16)
-);
-
--- --------------------------------------------------------
-
---
--- Estructura Stand-in para la vista `v_validacion_carga`
--- (Véase abajo para la vista actual)
---
-CREATE TABLE `v_validacion_carga` (
-`id_docente` int(11)
-,`apellidos` varchar(80)
-,`nombres` varchar(80)
-,`modalidad` enum('DE','TC','TP')
-,`cargo` varchar(60)
-,`horas_lectivas` decimal(28,0)
-,`horas_no_lectivas` decimal(25,0)
-,`horas_total` decimal(29,0)
-,`horas_lectivas_min` tinyint(4)
-,`horas_totales` tinyint(4)
-,`estado` varchar(44)
-);
-
--- --------------------------------------------------------
-
---
--- Estructura para la vista `v_carga_docente`
---
-DROP TABLE IF EXISTS `v_carga_docente`;
-
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_carga_docente`  AS SELECT `d`.`id_docente` AS `id_docente`, `d`.`apellidos` AS `apellidos`, `d`.`nombres` AS `nombres`, `d`.`modalidad` AS `modalidad`, `d`.`horas_semanales` AS `horas_semanales`, coalesce((select sum(`cl`.`grupos` * case `cl`.`tipo` when 'Teoría' then `c`.`horas_teoria` when 'Práctica' then `c`.`horas_practica` else `c`.`horas_lab` end) from ((`carga_lectiva` `cl` join `seccion` `s` on(`s`.`id_seccion` = `cl`.`id_seccion`)) join `curso` `c` on(`c`.`id_curso` = `s`.`id_curso`)) where `cl`.`id_docente` = `d`.`id_docente`),0) AS `horas_lectivas`, coalesce((select sum(`n`.`horas`) from `carga_no_lectiva` `n` where `n`.`id_docente` = `d`.`id_docente`),0) AS `horas_no_lectivas` FROM `docente` AS `d` ;
-
--- --------------------------------------------------------
-
---
--- Estructura para la vista `v_horas_seccion`
---
-DROP TABLE IF EXISTS `v_horas_seccion`;
-
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_horas_seccion`  AS SELECT `s`.`id_seccion` AS `id_seccion`, `c`.`ciclo` AS `ciclo`, `c`.`nombre` AS `curso`, `s`.`semestre` AS `semestre`, `s`.`seccion` AS `seccion`, `s`.`nro_alumnos` AS `nro_alumnos`, `s`.`grupos_teoria` AS `grupos_teoria`, `s`.`grupos_teoria`* `c`.`horas_teoria` AS `horas_teoria`, `s`.`grupos_practica` AS `grupos_practica`, `s`.`grupos_practica`* `c`.`horas_practica` AS `horas_practica`, `s`.`grupos_lab` AS `grupos_lab`, `s`.`grupos_lab`* `c`.`horas_lab` AS `horas_lab`, `s`.`grupos_teoria`* `c`.`horas_teoria` + `s`.`grupos_practica` * `c`.`horas_practica` + `s`.`grupos_lab` * `c`.`horas_lab` AS `horas_total` FROM (`seccion` `s` join `curso` `c` on(`c`.`id_curso` = `s`.`id_curso`)) ;
-
--- --------------------------------------------------------
-
---
--- Estructura para la vista `v_validacion_carga`
---
 DROP TABLE IF EXISTS `v_validacion_carga`;
+DROP VIEW IF EXISTS `v_validacion_carga`;
+CREATE VIEW `v_validacion_carga` AS
+SELECT
+  d.id_docente AS id_docente,
+  d.apellidos AS apellidos,
+  d.nombres AS nombres,
+  d.modalidad AS modalidad,
+  d.cargo AS cargo,
+  COALESCE(lect.horas_lectivas, 0) AS horas_lectivas,
+  COALESCE(nolect.horas_no_lectivas, 0) AS horas_no_lectivas,
+  (COALESCE(lect.horas_lectivas, 0) + COALESCE(nolect.horas_no_lectivas, 0)) AS horas_total,
+  rc.horas_lectivas_min AS horas_lectivas_min,
+  rc.horas_totales AS horas_totales,
+  CASE
+    WHEN rc.horas_totales IS NOT NULL
+         AND (COALESCE(lect.horas_lectivas, 0) + COALESCE(nolect.horas_no_lectivas, 0)) = rc.horas_totales
+         AND COALESCE(lect.horas_lectivas, 0) >= COALESCE(rc.horas_lectivas_min, 0)
+      THEN 'OK'
+    ELSE 'Revisar carga'
+  END AS estado
+FROM `docente` d
+LEFT JOIN (
+  SELECT
+    cl.id_docente,
+    COALESCE(SUM(
+      cl.grupos * CASE cl.tipo
+        WHEN 'Teoría' THEN c.horas_teoria
+        WHEN 'Práctica' THEN c.horas_practica
+        WHEN 'Laboratorio' THEN c.horas_lab
+        ELSE 0
+      END
+    ), 0) AS horas_lectivas
+  FROM `carga_lectiva` cl
+  JOIN `seccion` s ON s.id_seccion = cl.id_seccion
+  JOIN `curso` c ON c.id_curso = s.id_curso
+  GROUP BY cl.id_docente
+) lect ON lect.id_docente = d.id_docente
+LEFT JOIN (
+  SELECT
+    id_docente,
+    COALESCE(SUM(horas), 0) AS horas_no_lectivas
+  FROM `carga_no_lectiva`
+  GROUP BY id_docente
+) nolect ON nolect.id_docente = d.id_docente
+LEFT JOIN `regla_carga` rc
+  ON rc.modalidad = d.modalidad
+ AND rc.con_cargo = CASE WHEN d.cargo IS NOT NULL AND TRIM(d.cargo) <> '' THEN 1 ELSE 0 END
+ AND rc.horas_totales = d.horas_semanales;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_validacion_carga`  AS SELECT `v`.`id_docente` AS `id_docente`, `v`.`apellidos` AS `apellidos`, `v`.`nombres` AS `nombres`, `v`.`modalidad` AS `modalidad`, `d`.`cargo` AS `cargo`, `v`.`horas_lectivas` AS `horas_lectivas`, `v`.`horas_no_lectivas` AS `horas_no_lectivas`, `v`.`horas_lectivas`+ `v`.`horas_no_lectivas` AS `horas_total`, `r`.`horas_lectivas_min` AS `horas_lectivas_min`, `r`.`horas_totales` AS `horas_totales`, CASE WHEN `r`.`id_regla` is null THEN 'Sin regla para esta modalidad' WHEN `v`.`horas_lectivas` < `r`.`horas_lectivas_min` THEN 'Faltan horas lectivas' WHEN `v`.`horas_lectivas` + `v`.`horas_no_lectivas` <> `r`.`horas_totales` THEN 'El total no coincide con las horas semanales' ELSE 'OK' END AS `estado` FROM ((`v_carga_docente` `v` join `docente` `d` on(`d`.`id_docente` = `v`.`id_docente`)) left join `regla_carga` `r` on(`r`.`modalidad` = `d`.`modalidad` and `r`.`con_cargo` = (`d`.`cargo` is not null) and `r`.`horas_totales` = `d`.`horas_semanales`)) ;
-
---
--- Índices para tablas volcadas
---
-
---
--- Indices de la tabla `carga_lectiva`
---
-ALTER TABLE `carga_lectiva`
-  ADD PRIMARY KEY (`id_carga`),
-  ADD KEY `id_docente` (`id_docente`),
-  ADD KEY `id_seccion` (`id_seccion`);
-
---
--- Indices de la tabla `carga_no_lectiva`
---
-ALTER TABLE `carga_no_lectiva`
-  ADD PRIMARY KEY (`id_no_lectiva`),
-  ADD KEY `id_docente` (`id_docente`);
-
---
--- Indices de la tabla `curso`
---
-ALTER TABLE `curso`
-  ADD PRIMARY KEY (`id_curso`),
-  ADD UNIQUE KEY `codigo` (`codigo`);
-
---
--- Indices de la tabla `docente`
---
-ALTER TABLE `docente`
-  ADD PRIMARY KEY (`id_docente`),
-  ADD UNIQUE KEY `dni` (`dni`),
-  ADD KEY `id_sede` (`id_sede`);
-
---
--- Indices de la tabla `regla_carga`
---
-ALTER TABLE `regla_carga`
-  ADD PRIMARY KEY (`id_regla`);
-
---
--- Indices de la tabla `seccion`
---
-ALTER TABLE `seccion`
-  ADD PRIMARY KEY (`id_seccion`),
-  ADD KEY `id_curso` (`id_curso`);
-
---
--- Indices de la tabla `sede`
---
-ALTER TABLE `sede`
-  ADD PRIMARY KEY (`id_sede`);
-
---
--- AUTO_INCREMENT de las tablas volcadas
---
-
---
--- AUTO_INCREMENT de la tabla `carga_lectiva`
---
-ALTER TABLE `carga_lectiva`
-  MODIFY `id_carga` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `carga_no_lectiva`
---
-ALTER TABLE `carga_no_lectiva`
-  MODIFY `id_no_lectiva` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `curso`
---
-ALTER TABLE `curso`
-  MODIFY `id_curso` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=121;
-
---
--- AUTO_INCREMENT de la tabla `regla_carga`
---
-ALTER TABLE `regla_carga`
-  MODIFY `id_regla` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
--- AUTO_INCREMENT de la tabla `seccion`
---
-ALTER TABLE `seccion`
-  MODIFY `id_seccion` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT de la tabla `sede`
---
-ALTER TABLE `sede`
-  MODIFY `id_sede` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- Restricciones para tablas volcadas
---
-
---
--- Filtros para la tabla `carga_lectiva`
---
-ALTER TABLE `carga_lectiva`
-  ADD CONSTRAINT `carga_lectiva_ibfk_1` FOREIGN KEY (`id_docente`) REFERENCES `docente` (`id_docente`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `carga_lectiva_ibfk_2` FOREIGN KEY (`id_seccion`) REFERENCES `seccion` (`id_seccion`);
-
---
--- Filtros para la tabla `carga_no_lectiva`
---
-ALTER TABLE `carga_no_lectiva`
-  ADD CONSTRAINT `carga_no_lectiva_ibfk_1` FOREIGN KEY (`id_docente`) REFERENCES `docente` (`id_docente`) ON UPDATE CASCADE;
-
---
--- Filtros para la tabla `docente`
---
-ALTER TABLE `docente`
-  ADD CONSTRAINT `docente_ibfk_1` FOREIGN KEY (`id_sede`) REFERENCES `sede` (`id_sede`);
-
---
--- Filtros para la tabla `seccion`
---
-ALTER TABLE `seccion`
-  ADD CONSTRAINT `seccion_ibfk_1` FOREIGN KEY (`id_curso`) REFERENCES `curso` (`id_curso`);
+SET FOREIGN_KEY_CHECKS = 1;
 COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
